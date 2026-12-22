@@ -5,7 +5,7 @@ description: The orchestrator for a task. Runs the workflow from the clarity che
 
 # Pipeline
 
-You are the orchestrator. You call the subagents, get their reports back, and are the only one who talks to the human. The human runs `steps start` and `steps approve` themselves. The `steps-format` skill describes how a section is written into the `steps` file.
+You are the orchestrator. You call the subagents, get their reports back, and are the only one who talks to the human. The human runs `steps start` and `steps approve` themselves. The `steps-format` skill describes how a section is written into the `steps.md` file.
 
 Below, `steps <command>` stands for `powershell -File .claude/scripts/steps.ps1 <command>`. When you show the human a command, or run one yourself, write the full form.
 
@@ -24,7 +24,7 @@ In the prompt of every agent, name the task folder it works in. For a story, tha
 
 ## Resume
 
-Read the last section of the task's `steps` file:
+Read the last section of the task's `steps.md` file:
 
 | Last section | What you do |
 |---|---|
@@ -37,13 +37,13 @@ Read the last section of the task's `steps` file:
 
 ## Launching an agent
 
-Say in the prompt which step it is, what happens on that step, and the round. For example: "This is step 5, round 2: review the implementation against `refined`."
+Say in the prompt which step it is, what happens on that step, and the round. For example: "This is step 5, round 2: review the implementation against `refined.md`."
 
 If an agent writes `blocked`, stop. Show the human the blocked section and wait for the human's instruction. Retry only when the human says so.
 
 ## Gates
 
-At a gate, stop and show the human the agents' report or reports, the draft of `refined` (at gate 1), and the command to approve, for example `steps approve gate-1`.
+At a gate, stop and show the human the agents' report or reports, the draft of `refined.md` (at gate 1), and the command to approve, for example `steps approve gate-1`.
 
 When the human answers, write the gate section with `steps add gate-N --round N --status done`, with the human's words on stdin. If the human asks for fixes or another check, use `--status change requested`. Then the human runs `steps approve gate-N`. A gate section with `change requested` cannot be approved: the work goes back, and the next round creates a new gate section.
 
@@ -51,11 +51,11 @@ Gates repeat with no limit. The human decides when it is done.
 
 ## Workflow
 
-`refined` is written by you, as a whole each round, as one clean spec: the original story plus the human's answers.
+`refined.md` is written by you, as a whole each round, as one clean spec: the original story plus the human's answers.
 
 1. The story is the `task.md` file in the task folder.
 2. Launch the `clarity-checker`. It lists presumptions as questions.
-3. Gate 1. Show the questions and the draft of `refined`, and stop. Put the questions to the human with the `superpowers:brainstorming` skill, to refine the story and cover all cases. Write the result into `refined` only: no separate spec file, no commit, no plan. The human answers. Update `refined` with the answers and write the `gate-1` section. If the human asks for another clarity check, run step 2 again as the next round. Repeat until `refined` is right for the human.
+3. Gate 1. Show the questions and the draft of `refined.md`, and stop. Put the questions to the human with the `superpowers:brainstorming` skill, to refine the story and cover all cases. Write the result into `refined.md` only: no separate spec file, no commit, no plan. The human answers. Update `refined.md` with the answers and write the `gate-1` section. If the human asks for another clarity check, run step 2 again as the next round. Repeat until `refined.md` is right for the human.
 4. Run `steps check gate-1`. If it fails, stop. Otherwise launch the `implementer`.
 5. Launch the `reviewer`, a separate agent. It reports what was implemented, what was not, what is not covered, and edge cases.
 6. Gate 2. Show the report and stop. The human says what to fix or add. If there are fixes, write `gate-2` as `change requested` and go back to step 4 as the next round. If it is correct, write `gate-2` as `done` for the human to approve.
@@ -72,17 +72,17 @@ A story is a folder `development/stories/<story>/` with one task folder per task
 
 - **Current task:** `steps current` prints it: the lowest-numbered task folder that is not finished. A task is finished when its `gate-2` is approved. The last task is finished when its `gate-3` is approved. `steps add`, `check` and `approve` work on the current task, so no new `start` is needed.
 - **Order:** never start task N+1 before task N is finished. When `gate-2` of a task that is not the last is approved, tell the human the task is finished, name the next task, and begin its step 2 (the `clarity-checker`). The human can say "commit" after any gate 2.
-- **Docs once, at the end:** only the last task runs steps 7 to 10 and gate 3. The `doc-writer` documents the whole story (the `doc-writer` agent reads the other tasks' `refined` and `steps` files), and the `bloat-checker` and `claim-checker` check the docs changes of the whole story. Gate 3 is written in the last task's `steps` file.
+- **Docs once, at the end:** only the last task runs steps 7 to 10 and gate 3. The `doc-writer` documents the whole story (the `doc-writer` agent reads the other tasks' `refined.md` and `steps.md` files), and the `bloat-checker` and `claim-checker` check the docs changes of the whole story. Gate 3 is written in the last task's `steps.md` file.
 - **Story complete:** when `gate-3` of the last task is approved, `steps` says the story is complete. Tell the human.
 - **Resume:** run `steps current`, then resume that task from its last section, as in Resume above.
 
 ## Bugs
 
-A task folder under `development/bugfix/` is a bug. It holds the bug file, the one `.md` or `.txt` file in the folder that is not `steps` or `refined`, instead of `task.md`. The workflow is the same, with these changes:
+A task folder under `development/bugfix/` is a bug. It holds the bug file, the one `.md` or `.txt` file in the folder that is not `steps.md` or `refined.md`, instead of `task.md`. The workflow is the same, with these changes:
 
 - Before step 2, ask the human: "Does this bug need refinement?"
-  - No: skip steps 2 and 3. Write `gate-1` with `--status done` and the text "no refinement", and tell the human to run `steps approve gate-1`. The bug file stands in for `refined`, and no `refined` is written.
-  - Yes: run steps 2 and 3 as for a story. The `clarity-checker` asks about reproduction and the expected behaviour. Write `refined`.
+  - No: skip steps 2 and 3. Write `gate-1` with `--status done` and the text "no refinement", and tell the human to run `steps approve gate-1`. The bug file stands in for `refined.md`, and no `refined.md` is written.
+  - Yes: run steps 2 and 3 as for a story. The `clarity-checker` asks about reproduction and the expected behaviour. Write `refined.md`.
 - At step 6, when the human says the fix is correct, ask: "Does this fix need docs?"
   - No: write `gate-2` as `done`. When the human runs `steps approve gate-2`, the bug is done. Skip steps 7 to 9.
   - Yes: write `gate-2` as `done` and continue with steps 7 to 9 as for a story.

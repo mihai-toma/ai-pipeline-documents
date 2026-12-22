@@ -1,4 +1,4 @@
-# Helper for the task's `steps` file. Commands: start, add, check, approve, current.
+# Helper for the task's `steps.md` file. Commands: start, add, check, approve, current.
 # Called as: powershell -File .claude/scripts/steps.ps1 <command> ...
 # Exit code 0 on success, 1 on any failure. Failure messages go to stderr.
 $ErrorActionPreference = 'Stop'
@@ -29,9 +29,9 @@ function Get-Header($role, $round) { "## $($roles[$role][0]). $($roles[$role][1]
 # A story folder is development/stories/<story>: it holds the task folders of the story.
 function Test-Story($rel) { $rel -match '^development/stories/[^/]+$' }
 
-# True when the latest round of the gate in this task's steps file is approved.
+# True when the latest round of the gate in this task's steps.md file is approved.
 function Test-GateApproved($taskDir, $gate) {
-    $path = Join-Path $taskDir 'steps'
+    $path = Join-Path $taskDir 'steps.md'
     if (-not (Test-Path $path)) { return $false }
     $lines = [IO.File]::ReadAllLines($path, $utf8)
     $best = Find-Latest $lines $gate
@@ -78,11 +78,11 @@ function Find-Latest($lines, $role) {
 function Get-GateSection($gate) {
     if ($gates -notcontains $gate) { Fail "Unknown gate '$gate'. Gates: $($gates -join ', ')" }
     $dir = Get-TaskDir
-    $path = Join-Path $dir 'steps'
-    if (-not (Test-Path $path)) { Fail "There is no steps file yet in the active task folder." }
+    $path = Join-Path $dir 'steps.md'
+    if (-not (Test-Path $path)) { Fail "There is no steps.md file yet in the active task folder." }
     $lines = [IO.File]::ReadAllLines($path, $utf8)
     $best = Find-Latest $lines $gate
-    if ($null -eq $best) { Fail "There is no $gate section in the steps file yet." }
+    if ($null -eq $best) { Fail "There is no $gate section in the steps.md file yet." }
     $status = $lines[$best.Index + 1] -replace '^Status: ', ''
     @{ Path = $path; Lines = $lines; Index = $best.Index + 1; Round = $best.Round; Status = $status }
 }
@@ -122,7 +122,7 @@ switch ($cmd) {
         $text = $reader.ReadToEnd().TrimEnd()
         if (-not $text) { Fail "The text on stdin is empty." }
 
-        $path = Join-Path (Get-TaskDir) 'steps'
+        $path = Join-Path (Get-TaskDir) 'steps.md'
         $header = Get-Header $role $round
         $lines = if (Test-Path $path) { [IO.File]::ReadAllLines($path, $utf8) } else { @() }
         if ($lines -ccontains $header) { Fail "Section already exists: $header" }

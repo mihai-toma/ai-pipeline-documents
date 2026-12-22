@@ -7,8 +7,8 @@ description: Tests for bloat in docs and Mermaid diagrams: filler, redundant sum
 
 ## Scope
 
-- A single task: only the sections the `doc-writer` changed in that task. They are listed in the `doc-writer` section of the task's `steps` file.
-- A story with several tasks (the task folder is inside `development/stories/<story-name>/`): everything the story's tasks changed in the docs. Also read the `doc-writer` sections in the `steps` files of the story's other tasks.
+- A single task: only the sections the `doc-writer` changed in that task. They are listed in the `doc-writer` section of the task's `steps.md` file.
+- A story with several tasks (the task folder is inside `development/stories/<story-name>/`): everything the story's tasks changed in the docs. Also read the `doc-writer` sections in the `steps.md` files of the story's other tasks.
 - The scope is never all of `docs/`.
 
 ## Filler

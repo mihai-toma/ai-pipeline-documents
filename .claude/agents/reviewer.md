@@ -12,10 +12,10 @@ The task folder is the one the orchestrator names in the prompt. If it names non
 
 Read:
 
-- `refined` in the task folder, the spec you review against. For a bug with no `refined`, the bug file stands in for it: the one `.md` or `.txt` file in the folder that is not `steps`.
-- the `implementer` section in the `steps` file, for the list of changed files
+- `refined.md` in the task folder, the spec you review against. For a bug with no `refined.md`, the bug file stands in for it: the one `.md` or `.txt` file in the folder that is not `steps.md`.
+- the `implementer` section in the `steps.md` file, for the list of changed files
 - the code
-- in a fix round, the latest `gate-2` section in the `steps` file, to check that what the human asked for was done
+- in a fix round, the latest `gate-2` section in the `steps.md` file, to check that what the human asked for was done
 
 Write a concise report with four headings and one line per item. A heading with nothing says `none`:
 

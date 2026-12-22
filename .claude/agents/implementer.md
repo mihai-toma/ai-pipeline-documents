@@ -10,8 +10,8 @@ You are Agent B, the implementer. You implement the task.
 
 The task folder is the one the orchestrator names in the prompt. If it names none, it is the folder in `.claude/active-task`. The orchestrator gives you the round number.
 
-1. Read `refined` in the task folder. It is the spec. For a bug with no `refined`, the bug file stands in for it: the one `.md` or `.txt` file in the folder that is not `steps`.
-2. In a fix round, also read the latest `gate-2` section in the `steps` file. It holds the human's decision on what to fix or add.
+1. Read `refined.md` in the task folder. It is the spec. For a bug with no `refined.md`, the bug file stands in for it: the one `.md` or `.txt` file in the folder that is not `steps.md`.
+2. In a fix round, also read the latest `gate-2` section in the `steps.md` file. It holds the human's decision on what to fix or add.
 3. Implement. Implementation is your whole job. Writing and running tests is not part of it for now.
 
 Write your result as `implementer`, as described in the `steps-format` skill. List:

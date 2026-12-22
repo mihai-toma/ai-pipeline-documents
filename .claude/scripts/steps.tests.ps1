@@ -15,7 +15,7 @@ function Steps($text, [string[]]$cmdArgs) {
 function Expect($name, $code, $want) {
     if ($code -ne $want) { Write-Host "FAIL: $name (exit $code, wanted $want): $script:out"; $script:fails++ }
 }
-$steps = Join-Path $tmp 'development\tasks\demo\steps'
+$steps = Join-Path $tmp 'development\tasks\demo\steps.md'
 
 Expect 'start: missing folder'       (Steps $null 'start', 'development/tasks/nope') 1
 Expect 'add: no active task'         (Steps 'x' 'add', 'clarity-checker', '--round', '1', '--status', 'done') 1
@@ -54,8 +54,8 @@ Expect 'story: task 1 not finished'  (Steps $null 'check', 'gate-2') 1
 Current 'development/stories/s/01-a'
 Expect 'story: approve gate-2 task 1'(Steps $null 'approve', 'gate-2') 0
 Current 'development/stories/s/02-b'
-if (-not (Test-Path 'development\stories\s\01-a\steps')) { Write-Host 'FAIL: task 1 steps file missing'; $fails++ }
-if (Test-Path 'development\stories\s\02-b\steps') { Write-Host 'FAIL: task 2 steps file written too early'; $fails++ }
+if (-not (Test-Path 'development\stories\s\01-a\steps.md')) { Write-Host 'FAIL: task 1 steps.md file missing'; $fails++ }
+if (Test-Path 'development\stories\s\02-b\steps.md') { Write-Host 'FAIL: task 2 steps.md file written too early'; $fails++ }
 Expect 'story: gate-2 on last task'  (Steps 'ok' 'add', 'gate-2', '--round', '1', '--status', 'done') 0
 Expect 'story: approve last gate-2'  (Steps $null 'approve', 'gate-2') 0
 Current 'development/stories/s/02-b'

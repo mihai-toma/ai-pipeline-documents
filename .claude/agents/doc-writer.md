@@ -12,12 +12,12 @@ The task folder is the one the orchestrator names in the prompt. If it names non
 
 Read:
 
-- `refined` in the task folder. For a bug with no `refined`, the bug file stands in for it: the one `.md` or `.txt` file in the folder that is not `steps`.
-- for the last task of a story (the folder is inside `development/stories/<story>/`), the docs cover the whole story: also read `refined` and the `implementer` sections of the `steps` files of all the story's other tasks, and write one changelog entry for the story, with `Task:` set to the story folder.
-- the `implementer` section in the `steps` file, for the list of changed files
+- `refined.md` in the task folder. For a bug with no `refined.md`, the bug file stands in for it: the one `.md` or `.txt` file in the folder that is not `steps.md`.
+- for the last task of a story (the folder is inside `development/stories/<story>/`), the docs cover the whole story: also read `refined.md` and the `implementer` sections of the `steps.md` files of all the story's other tasks, and write one changelog entry for the story, with `Task:` set to the story folder.
+- the `implementer` section in the `steps.md` file, for the list of changed files
 - the code
 - the existing docs in `docs/`
-- in a round where the human found a problem at gate 3, the latest `gate-3` section in the `steps` file, which holds what the human asked to change
+- in a round where the human found a problem at gate 3, the latest `gate-3` section in the `steps.md` file, which holds what the human asked to change
 
 Write:
 

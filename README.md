@@ -4,7 +4,7 @@ A sandbox that builds a shopping-list app (Spring Boot API in `backend/`, React 
 
 ## The idea
 
-Each piece of work is a **task**: a folder with a short story. Subagents do the steps (clarify, implement, review, document, check the docs). A human approves at three **gates**. No agent can approve a gate, and the next step cannot start until the gate before it is approved. Every step writes its result into one append-only log, the task's `steps` file.
+Each piece of work is a **task**: a folder with a short story. Subagents do the steps (clarify, implement, review, document, check the docs). A human approves at three **gates**. No agent can approve a gate, and the next step cannot start until the gate before it is approved. Every step writes its result into one append-only log, the task's `steps.md` file.
 
 ```mermaid
 flowchart TD
@@ -28,12 +28,12 @@ flowchart TD
 |---|---|---|---|
 | 1 | Story | human | Writes `task.md` in the task folder. |
 | 2 | Clarity check | `clarity-checker` | Reads the story, the relevant code and `docs/`. Lists every presumption as a question. |
-| 3 | **Gate 1** | human + orchestrator | The orchestrator takes the human through the questions (with the `superpowers:brainstorming` skill) and writes the answers into `refined`, the spec. |
-| 4 | Implement | `implementer` | Implements `refined`. Writes code only. It does not write or run tests. |
+| 3 | **Gate 1** | human + orchestrator | The orchestrator takes the human through the questions (with the `superpowers:brainstorming` skill) and writes the answers into `refined.md`, the spec. |
+| 4 | Implement | `implementer` | Implements `refined.md`. Writes code only. It does not write or run tests. |
 | 5 | Review | `reviewer` | A separate, read-only agent. Reports what is implemented, not implemented, not covered, and edge cases. |
 | 6 | **Gate 2** | human | Says what to fix or add, or accepts. A fix sends the work back to step 4 as the next round. |
 | 7 | Docs | `doc-writer` | Updates `docs/` (diagrams in Mermaid) and adds an entry on top of `docs/changelog.md`. It edits only under `docs/`. |
-| 8 | Doc checks | `bloat-checker`, `claim-checker` | Report only. The bloat check finds filler, redundant summaries and diagram clutter. The claim check finds doc claims that `refined` and the code do not support (`unsupported`, `contradicted`, `missing`). |
+| 8 | Doc checks | `bloat-checker`, `claim-checker` | Report only. The bloat check finds filler, redundant summaries and diagram clutter. The claim check finds doc claims that `refined.md` and the code do not support (`unsupported`, `contradicted`, `missing`). |
 | 9 | **Gate 3** | human | Reviews the docs and both reports. A problem sends the work back to the `doc-writer` as the next round. The two checkers do not run again. |
 
 The **orchestrator** is the `pipeline` skill (`.claude/skills/pipeline/SKILL.md`). It is the main Claude session: it launches the agents, shows their reports at each gate, and is the only one who talks to the human. Gates repeat with no limit. The human decides when a gate is done.
@@ -46,11 +46,11 @@ development/
   stories/<story>/<NN-name>/  a task that belongs to a story
   bugfix/<name>/              a bug
     task.md                   the story (a bug has one .md or .txt bug file instead)
-    refined                   the spec: the story plus the human's answers, rewritten whole each round
-    steps                     the log of the whole task
+    refined.md                the spec: the story plus the human's answers, rewritten whole each round
+    steps.md                  the log of the whole task
 ```
 
-`steps` is written only through `.claude/scripts/steps.ps1`. Each section has a header with the step number, the role and the round, then a status:
+`steps.md` is written only through `.claude/scripts/steps.ps1`. Each section has a header with the step number, the role and the round, then a status:
 
 ```
 ## 5. Agent C review (round 1)
@@ -77,7 +77,7 @@ The rest of the commands are used by the agents:
 |---|---|
 | `start <folder>` | Human only. Sets `.claude/active-task` to a task folder or a story folder. |
 | `current` | Prints the current task folder (for a story, the lowest-numbered unfinished task). |
-| `add <role> --round N --status done\|blocked\|change requested` | Appends a section to `steps` (text on stdin). It cannot write `approved`. |
+| `add <role> --round N --status done\|blocked\|change requested` | Appends a section to `steps.md` (text on stdin). It cannot write `approved`. |
 | `check <gate>` | Succeeds only when the latest round of the gate is approved. |
 | `approve <gate>` | Human only. Turns the latest round of the gate into `approved`. A `change requested` round cannot be approved: the work goes back and the next round creates a new gate section. |
 
@@ -94,9 +94,9 @@ A block is not worked around. Claude tells the human instead.
 
 A story is a folder with several numbered task folders (`06-...`, `07-...`). The human runs `steps start development/stories/<story>` once. Then:
 
-- Tasks go one at a time, in number order. Each has its own gate 1, gate 2 and `steps` file.
+- Tasks go one at a time, in number order. Each has its own gate 1, gate 2 and `steps.md` file.
 - A task is finished when its gate 2 is approved. The last task is finished when its gate 3 is approved.
-- Docs (steps 7 to 9) run once, on the last task, for the whole story. The `doc-writer` reads the other tasks' `refined` and `steps` files and writes one changelog entry for the story.
+- Docs (steps 7 to 9) run once, on the last task, for the whole story. The `doc-writer` reads the other tasks' `refined.md` and `steps.md` files and writes one changelog entry for the story.
 - When the last gate 3 is approved, `steps` reports "Story complete".
 
 Current stories: `react-shopping-list` (tasks 06-12) and `list-layout` (tasks 13-15). Tasks 01-05 (the shopping-list API) are single tasks under `development/tasks/`.
@@ -105,7 +105,7 @@ Current stories: `react-shopping-list` (tasks 06-12) and `list-layout` (tasks 13
 
 A folder under `development/bugfix/` is a bug. The workflow is the same, with two questions from the orchestrator:
 
-- Before step 2: "Does this bug need refinement?" If no, steps 2 and 3 are skipped, `gate-1` is written as "no refinement", and the bug file stands in for `refined`.
+- Before step 2: "Does this bug need refinement?" If no, steps 2 and 3 are skipped, `gate-1` is written as "no refinement", and the bug file stands in for `refined.md`.
 - At gate 2, when the fix is correct: "Does this fix need docs?" If no, the bug is done when gate 2 is approved.
 
 ## Running a task
@@ -114,7 +114,7 @@ A folder under `development/bugfix/` is a bug. The workflow is the same, with tw
 2. In Claude Code, type `/pipeline development/tasks/<task-name>`. The orchestrator shows the `steps start` command.
 3. Run the `steps start` command yourself, then call `/pipeline` again.
 4. Answer the questions at gate 1, then run `steps approve gate-1`. Repeat for gates 2 and 3.
-5. To resume after a break, call `/pipeline`. The orchestrator reads the last section of `steps` and continues from there.
+5. To resume after a break, call `/pipeline`. The orchestrator reads the last section of `steps.md` and continues from there.
 
 ## What is where in `.claude/`
 
@@ -123,7 +123,7 @@ A folder under `development/bugfix/` is a bug. The workflow is the same, with tw
 | `CLAUDE.md` | Project guidance for Claude Code. |
 | `agents/` | The six subagents: `clarity-checker`, `implementer`, `reviewer`, `doc-writer`, `bloat-checker`, `claim-checker`. |
 | `skills/pipeline/` | The orchestrator workflow. |
-| `skills/steps-format/` | How agents write their result into `steps`. |
+| `skills/steps-format/` | How agents write their result into `steps.md`. |
 | `skills/bloat-check/`, `skills/claim-check/` | The procedures the two checkers follow. |
 | `scripts/steps.ps1` | The `steps` commands. |
 | `scripts/gate-hook.ps1` | The gate hook. |

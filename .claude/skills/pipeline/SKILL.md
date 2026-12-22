@@ -15,12 +15,16 @@ The argument, if any, is a task folder path: $ARGUMENTS
 
 Read `.claude/active-task`.
 
-- No active task, and no path: show the format of the first command, `steps start development/tasks/<task-name>`, and stop.
-- A path, and that task is not the active task: show the ready command with the path filled in, for example `steps start development/tasks/get-shopping-list-favorite`, and stop until the human has run it.
+- No active task, and no path: show the format of the first command, `steps start development/tasks/<number>-<TYPE>-<description>`, and stop.
+- A path, and that task is not the active task: show the ready command with the path filled in, for example `steps start development/tasks/06-BE-get-shopping-list-favorite`, and stop until the human has run it.
 - The task is active: say which task it is and which step you are on or resuming from, then begin or resume.
 - The active folder is a story (`development/stories/<story>`): see Stories below.
 
 In the prompt of every agent, name the task folder it works in. For a story, that is the current task from `steps current`, not the story folder.
+
+## Folder names
+
+Task, story and bug folders are named `<number>-<TYPE>-<description>`: a two-digit number, a type in all caps (`BE`, `FE`, `FS` for both, `DEVOPS` or any other that fits) and a lowercase hyphenated description. Tasks, stories, bugs and the tasks inside each story are each numbered from `01`.
 
 ## Resume
 
@@ -68,7 +72,7 @@ When `gate-3` is approved, tell the human the task is complete.
 
 ## Stories
 
-A story is a folder `development/stories/<story>/` with one task folder per task, named with a number prefix (`06-...`, `07-...`). The human runs `steps start development/stories/<story>` once. The tasks then go one at a time, in number order. Each task is refined (gate 1) and built (steps 4 to 6, gate 2) on its own, as for a task above.
+A story is a folder `development/stories/<story>/` with one task folder per task, numbered from `01` within the story (see Folder names). The human runs `steps start development/stories/<story>` once. The tasks then go one at a time, in number order. Each task is refined (gate 1) and built (steps 4 to 6, gate 2) on its own, as for a task above.
 
 - **Current task:** `steps current` prints it: the lowest-numbered task folder that is not finished. A task is finished when its `gate-2` is approved. The last task is finished when its `gate-3` is approved. `steps add`, `check` and `approve` work on the current task, so no new `start` is needed.
 - **Order:** never start task N+1 before task N is finished. When `gate-2` of a task that is not the last is approved, tell the human the task is finished, name the next task, and begin its step 2 (the `clarity-checker`). The human can say "commit" after any gate 2.

@@ -1,6 +1,54 @@
 # Shopping List Sandbox
 
-A sandbox that builds a shopping-list app (Spring Boot API in `backend/`, React app in `frontend/`) one task at a time through an agent pipeline. This file describes how the pipeline works. The pipeline lives in `.claude/` and is run from Claude Code on Windows (PowerShell).
+A sandbox that builds a shopping-list app (Spring Boot API in `backend/`, React app in `frontend/`) one task at a time through an agent pipeline. This file describes how to start the app and how the pipeline works. The pipeline lives in `.claude/` and is run from Claude Code on Windows (PowerShell).
+
+## Requirements
+
+- Java 21
+- Node.js 22.22 or newer, with npm
+
+Maven does not need to be installed: the Maven wrapper in `backend/` downloads it.
+
+## Build the app
+
+Both blocks start from the project root.
+
+Backend (removes old output, compiles, runs the tests and writes the jar to `backend/target/`):
+
+```powershell
+cd backend
+.\mvnw.cmd clean install
+```
+
+Frontend (installs the packages, type-checks and writes the files to `frontend/dist/`):
+
+```powershell
+cd frontend
+npm install
+npm run build
+```
+
+## Start the app
+
+Build first, then use two PowerShell terminals, both starting from the project root.
+
+Backend, on `http://localhost:8080`:
+
+```powershell
+cd backend
+.\mvnw.cmd spring-boot:run
+```
+
+Frontend:
+
+```powershell
+cd frontend
+npm run dev
+```
+
+Open the address Vite prints, normally `http://localhost:5173`. The frontend forwards its API calls to the backend on port 8080, so the backend must be running too.
+
+The database is in memory: anything you add is lost when the backend restarts, and the data from `data.sql` is loaded again.
 
 ## The idea
 
@@ -42,13 +90,19 @@ The **orchestrator** is the `pipeline` skill (`.claude/skills/pipeline/SKILL.md`
 
 ```
 development/
-  tasks/<NN-name>/            a single task
-  stories/<story>/<NN-name>/  a task that belongs to a story
-  bugfix/<name>/              a bug
+  tasks/<task>/               a single task
+  stories/<story>/<task>/     a task that belongs to a story
+  bugfix/<bug>/               a bug
     task.md                   the story (a bug has one .md or .txt bug file instead)
     refined.md                the spec: the story plus the human's answers, rewritten whole each round
     steps.md                  the log of the whole task
 ```
+
+Task, story and bug folders are named `<number>-<TYPE>-<description>`, for example `01-BE-shopping-list-model`:
+
+- `<number>`: two digits. Tasks, stories, bugs and the tasks inside each story are each numbered from `01`.
+- `<TYPE>`: all caps. `BE`, `FE`, `FS` (both), `DEVOPS` or any other that fits; the list is not fixed.
+- `<description>`: lowercase words joined by hyphens.
 
 `steps.md` is written only through `.claude/scripts/steps.ps1`. Each section has a header with the step number, the role and the round, then a status:
 
@@ -67,7 +121,7 @@ Statuses are `done`, `blocked` and `change requested`. Gate sections end up `app
 The human runs two commands themselves:
 
 ```
-powershell -File .claude/scripts/steps.ps1 start development/tasks/<task-name>
+powershell -File .claude/scripts/steps.ps1 start development/tasks/<number>-<TYPE>-<description>
 powershell -File .claude/scripts/steps.ps1 approve gate-1      # also gate-2, gate-3
 ```
 
@@ -92,14 +146,14 @@ A block is not worked around. Claude tells the human instead.
 
 ## Stories
 
-A story is a folder with several numbered task folders (`06-...`, `07-...`). The human runs `steps start development/stories/<story>` once. Then:
+A story is a folder with several numbered task folders (`01-...`, `02-...`). The human runs `steps start development/stories/<story>` once. Then:
 
 - Tasks go one at a time, in number order. Each has its own gate 1, gate 2 and `steps.md` file.
 - A task is finished when its gate 2 is approved. The last task is finished when its gate 3 is approved.
 - Docs (steps 7 to 9) run once, on the last task, for the whole story. The `doc-writer` reads the other tasks' `refined.md` and `steps.md` files and writes one changelog entry for the story.
 - When the last gate 3 is approved, `steps` reports "Story complete".
 
-Current stories: `react-shopping-list` (tasks 06-12) and `list-layout` (tasks 13-15). Tasks 01-05 (the shopping-list API) are single tasks under `development/tasks/`.
+Current stories: `01-FS-react-shopping-list` (7 tasks) and `02-FS-list-layout` (3 tasks). Tasks 01-05 (the shopping-list API) are single tasks under `development/tasks/`.
 
 ## Bugs
 
@@ -110,8 +164,8 @@ A folder under `development/bugfix/` is a bug. The workflow is the same, with tw
 
 ## Running a task
 
-1. Put the story in `development/tasks/<task-name>/task.md` (or create a story folder, or a bug folder).
-2. In Claude Code, type `/pipeline development/tasks/<task-name>`. The orchestrator shows the `steps start` command.
+1. Put the story in `development/tasks/<number>-<TYPE>-<description>/task.md` (or create a story folder, or a bug folder).
+2. In Claude Code, type `/pipeline development/tasks/<number>-<TYPE>-<description>`. The orchestrator shows the `steps start` command.
 3. Run the `steps start` command yourself, then call `/pipeline` again.
 4. Answer the questions at gate 1, then run `steps approve gate-1`. Repeat for gates 2 and 3.
 5. To resume after a break, call `/pipeline`. The orchestrator reads the last section of `steps.md` and continues from there.
@@ -142,4 +196,4 @@ The step numbers and headers are defined in the `$roles` table in `steps.ps1`. T
 
 ## The app
 
-The Maven project is in `backend/` and the React app is in `frontend/`. Docs are in `docs/` (`shopping-list-model.md`, `frontend.md`, `changelog.md`). Run the backend from `backend/` with `./mvnw spring-boot:run`, and build and test with `./mvnw verify`.
+The Maven project is in `backend/` and the React app is in `frontend/`. Docs are in `docs/` (`shopping-list-model.md`, `frontend.md`, `changelog.md`). To run or build the app, see [Build the app](#build-the-app) and [Start the app](#start-the-app).

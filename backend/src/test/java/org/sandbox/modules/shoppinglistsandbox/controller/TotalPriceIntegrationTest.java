@@ -10,7 +10,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/** totalPrice (task 14): sum of price x quantity over all lines, on all five list responses. */
+/** totalPrice (story 02-FS-list-layout, task 02): sum of price x quantity over all lines, on all five list responses. */
 class TotalPriceIntegrationTest extends ControllerIntegrationTestBase {
 
     private ShoppingList seedList(String name) {

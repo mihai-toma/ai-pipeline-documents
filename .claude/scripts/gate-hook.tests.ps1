@@ -46,6 +46,9 @@ Expect 'bash: steps add'             (Bash 'powershell -File .claude/scripts/ste
 Expect 'bash: steps check'           (Bash 'powershell -File .claude/scripts/steps.ps1 check gate-1') 0
 Expect 'bash: steps approve blocked' (Bash 'powershell -File .claude/scripts/steps.ps1 approve gate-1') 2 'only the human'
 Expect 'bash: steps start blocked'   (Bash 'powershell -File .claude/scripts/steps.ps1 start development/tasks/x') 2 'only the human'
+Expect 'powershell: steps check'           (Hook 'PowerShell' @{ command = 'powershell -File .claude/scripts/steps.ps1 check gate-1' }) 0
+Expect 'powershell: steps approve blocked' (Hook 'PowerShell' @{ command = '.\.claude\scripts\steps.ps1 approve gate-1' }) 2 'only the human'
+Expect 'powershell: quoted path blocked'   (Hook 'PowerShell' @{ command = '& ".claude\scripts\steps.ps1" start development/tasks/x' }) 2 'only the human'
 Expect 'other tool: silent'          (Hook 'Read' @{ file_path = 'x' }) 0
 
 # Story: the gates are those of the current task.

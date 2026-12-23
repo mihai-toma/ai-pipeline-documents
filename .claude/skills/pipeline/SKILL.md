@@ -59,14 +59,14 @@ Gates repeat with no limit. The human decides when it is done.
 
 1. The story is the `task.md` file in the task folder.
 2. Launch the `clarity-checker`. It lists presumptions as questions.
-3. Gate 1. Show the questions and the draft of `refined.md`, and stop. Put the questions to the human with the `superpowers:brainstorming` skill, to refine the story and cover all cases. Write the result into `refined.md` only: no separate spec file, no commit, no plan. The human answers. Update `refined.md` with the answers and write the `gate-1` section. If the human asks for another clarity check, run step 2 again as the next round. Repeat until `refined.md` is right for the human.
+3. Gate 1. Show the questions and the draft of `refined.md`, and stop. Put the questions to the human with the `superpowers:brainstorming` skill, to refine the story and cover all cases. Write the result into `refined.md` only: no separate spec file, no commit, no plan. Also ask in one short line: "Do you want tests for this task?", and write the answer into `refined.md`. The human answers. Update `refined.md` with the answers and write the `gate-1` section. If the human asks for another clarity check, run step 2 again as the next round. Repeat until `refined.md` is right for the human.
 4. Run `steps check gate-1`. If it fails, stop. Otherwise launch the `implementer`.
 5. Launch the `reviewer`, a separate agent. It reports what was implemented, what was not, what is not covered, and edge cases.
 6. Gate 2. Show the report and stop. The human says what to fix or add. If there are fixes, write `gate-2` as `change requested` and go back to step 4 as the next round. If it is correct, write `gate-2` as `done` for the human to approve.
 7. Run `steps check gate-2`. If it fails, stop. Otherwise launch the `doc-writer`. It drafts the docs changes and records the change.
 8. Launch the `bloat-checker` and the `claim-checker` on the docs.
 9. Gate 3. Show the docs and the two reports, and stop. The human reviews and confirms everything is right.
-10. If the human finds a problem, launch the `doc-writer` as the next round to change the doc, and show the change for review. The `bloat-checker` and `claim-checker` do not run again. If the human asks to change only one part, the rest of the doc is accepted as it is.
+10. If the human finds a problem, launch the `doc-writer` as the next round to change the doc, and show the change for review. Then ask in one short line: "Docs fixed. Review the changes again with the bloat and claim checkers, or continue and approve?", with the command `steps approve gate-3`. The `bloat-checker` and `claim-checker` run again only if the human says so. If the human asks to change only one part, the rest of the doc is accepted as it is.
 
 When `gate-3` is approved, tell the human the task is complete.
 

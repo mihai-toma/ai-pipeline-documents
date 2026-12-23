@@ -15,11 +15,13 @@ description: Tests for bloat in docs and Mermaid diagrams: filler, redundant sum
 
 - Introduction: a paragraph before the content that only says what the section will cover.
 - Conclusion: a closing paragraph that only repeats the section or says generic things like "this makes the system more robust".
-- Over-explaining: an explanation of something a developer already knows, for example what a REST endpoint is.
+- Over-explaining, on any page:
+  - a verbose definition of a subject, or something simple spread over many lines. Say how to shorten it.
+  - an explanation of something the page's reader already knows, for example what a REST endpoint is on a technical page. The readers of `docs/functional/`, except `ui-details.md`, are not developers: a short explanation of a term or an idea is not bloat there.
 
 ## Redundant summaries
 
-- Repeated: the same fact is stated in more than one section within the scope. Name the places and say which one to keep.
+- Repeated: the same fact is stated in more than one section within the scope. Name the places and say which one to keep. Exception: `docs/technical/api.md` may repeat a limit or a rule from `docs/functional/business-rules.md` as a field rule or an error, because the reference must be complete.
 - Overlapping: two notes cover the same point and the second adds nothing new. Say which to cut.
 
 ## Diagram clutter (Mermaid diagrams)

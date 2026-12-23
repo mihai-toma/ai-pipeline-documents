@@ -17,6 +17,7 @@ Read:
 - the `implementer` section in the `steps.md` file, for the list of changed files
 - the code
 - the `doc-writer` section in the `steps.md` file, which lists the changed docs and sections
+- the other pages in `docs/`, starting from the index in `docs/README.md`, to find what the change made untrue and what is already covered
 
 Apply the `claim-check` skill.
 

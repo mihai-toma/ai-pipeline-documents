@@ -12,7 +12,7 @@ The task folder is the one the orchestrator names in the prompt. If it names non
 
 1. Read `refined.md` in the task folder. It is the spec. For a bug with no `refined.md`, the bug file stands in for it: the one `.md` or `.txt` file in the folder that is not `steps.md`.
 2. In a fix round, also read the latest `gate-2` section in the `steps.md` file. It holds the human's decision on what to fix or add.
-3. Implement. Implementation is your whole job. Writing and running tests is not part of it for now.
+3. Implement. Implementation is your whole job. Write and run tests only if `refined.md` or the latest `gate-2` section asks for them.
 
 Write your result as `implementer`, as described in the `steps-format` skill. List:
 

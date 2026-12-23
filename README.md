@@ -77,12 +77,12 @@ flowchart TD
 | 1 | Story | human | Writes `task.md` in the task folder. |
 | 2 | Clarity check | `clarity-checker` | Reads the story, the relevant code and `docs/`. Lists every presumption as a question. |
 | 3 | **Gate 1** | human + orchestrator | The orchestrator takes the human through the questions (with the `superpowers:brainstorming` skill) and writes the answers into `refined.md`, the spec. |
-| 4 | Implement | `implementer` | Implements `refined.md`. Writes code only. It does not write or run tests. |
+| 4 | Implement | `implementer` | Implements `refined.md`. Writes and runs tests only if the human asked for them at gate 1 or gate 2. |
 | 5 | Review | `reviewer` | A separate, read-only agent. Reports what is implemented, not implemented, not covered, and edge cases. |
 | 6 | **Gate 2** | human | Says what to fix or add, or accepts. A fix sends the work back to step 4 as the next round. |
 | 7 | Docs | `doc-writer` | Updates `docs/` (diagrams in Mermaid) and adds an entry on top of `docs/changelog.md`. It edits only under `docs/`. |
 | 8 | Doc checks | `bloat-checker`, `claim-checker` | Report only. The bloat check finds filler, redundant summaries and diagram clutter. The claim check finds doc claims that `refined.md` and the code do not support (`unsupported`, `contradicted`, `missing`). |
-| 9 | **Gate 3** | human | Reviews the docs and both reports. A problem sends the work back to the `doc-writer` as the next round. The two checkers do not run again. |
+| 9 | **Gate 3** | human | Reviews the docs and both reports. A problem sends the work back to the `doc-writer` as the next round. After the fixes, the human is asked whether to run the two checkers again or approve. |
 
 The **orchestrator** is the `pipeline` skill (`.claude/skills/pipeline/SKILL.md`). It is the main Claude session: it launches the agents, shows their reports at each gate, and is the only one who talks to the human. Gates repeat with no limit. The human decides when a gate is done.
 
@@ -135,7 +135,7 @@ The rest of the commands are used by the agents:
 | `check <gate>` | Succeeds only when the latest round of the gate is approved. |
 | `approve <gate>` | Human only. Turns the latest round of the gate into `approved`. A `change requested` round cannot be approved: the work goes back and the next round creates a new gate section. |
 
-`.claude/scripts/gate-hook.ps1` is a `PreToolUse` hook on `Agent|Bash` (wired in `.claude/settings.json`). It blocks:
+`.claude/scripts/gate-hook.ps1` is a `PreToolUse` hook on `Agent|Bash|PowerShell` (wired in `.claude/settings.json`). It blocks:
 
 - `implementer` until `gate-1` is approved
 - `doc-writer` until `gate-2` is approved
@@ -153,7 +153,7 @@ A story is a folder with several numbered task folders (`01-...`, `02-...`). The
 - Docs (steps 7 to 9) run once, on the last task, for the whole story. The `doc-writer` reads the other tasks' `refined.md` and `steps.md` files and writes one changelog entry for the story.
 - When the last gate 3 is approved, `steps` reports "Story complete".
 
-Current stories: `01-FS-react-shopping-list` (7 tasks) and `02-FS-list-layout` (3 tasks). Tasks 01-05 (the shopping-list API) are single tasks under `development/tasks/`.
+Current stories: `01-FS-react-shopping-list` (7 tasks), `02-FS-list-layout` (3 tasks) and `03-FS-custom-items-and-categories` (2 tasks). Tasks 01-05 (the shopping-list API) are single tasks under `development/tasks/`.
 
 ## Bugs
 
@@ -196,4 +196,4 @@ The step numbers and headers are defined in the `$roles` table in `steps.ps1`. T
 
 ## The app
 
-The Maven project is in `backend/` and the React app is in `frontend/`. Docs are in `docs/` (`shopping-list-model.md`, `frontend.md`, `changelog.md`). To run or build the app, see [Build the app](#build-the-app) and [Start the app](#start-the-app).
+The Maven project is in `backend/` and the React app is in `frontend/`. Docs are in `docs/`, with [`docs/README.md`](docs/README.md) as the index: `functional/` (what the app does), `technical/` (how it works) and `changelog.md`. To run or build the app, see [Build the app](#build-the-app) and [Start the app](#start-the-app).

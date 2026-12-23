@@ -40,7 +40,7 @@ if ($in.tool_name -eq 'Agent') {
     Say "$gate approved, starting $type"
 }
 
-if ($in.tool_name -eq 'Bash' -and $in.tool_input.command -match 'steps\.ps1\s+(approve|start)\b') {
+if ($in.tool_name -in 'Bash', 'PowerShell' -and $in.tool_input.command -match 'steps\.ps1["'']?\s+["'']?(approve|start)\b') {
     Block "BLOCKED: only the human runs approve and start."
 }
 exit 0

@@ -6,7 +6,6 @@ import org.sandbox.modules.shoppinglistsandbox.entity.ShoppingList;
 import org.sandbox.modules.shoppinglistsandbox.entity.ShoppingListItem;
 import org.sandbox.modules.shoppinglistsandbox.model.AddItemRequest;
 import org.sandbox.modules.shoppinglistsandbox.model.CreateShoppingListRequest;
-import org.sandbox.modules.shoppinglistsandbox.model.ItemResponse;
 import org.sandbox.modules.shoppinglistsandbox.model.ShoppingListDetailResponse;
 import org.sandbox.modules.shoppinglistsandbox.model.ShoppingListItemResponse;
 import org.sandbox.modules.shoppinglistsandbox.model.ShoppingListResponse;
@@ -103,18 +102,10 @@ public class ShoppingListService {
                 list.isFavorite(), items.size(), total, items);
     }
 
-    @Transactional(readOnly = true)
-    public List<ItemResponse> getItems() {
-        Sort sort = Sort.by(Sort.Order.asc("name").ignoreCase(), Sort.Order.asc("id"));
-        return itemRepository.findAll(sort).stream()
-                .map(item -> new ItemResponse(item.getId(), item.getName(), item.getPrice(), item.getDescription()))
-                .toList();
-    }
-
     private ShoppingListItemResponse toItemResponse(ShoppingListItem line) {
         Item item = line.getItem();
         return new ShoppingListItemResponse(item.getId(), item.getName(), item.getPrice(), line.getQuantity(),
-                line.isChecked());
+                line.isChecked(), CatalogService.toCategoryResponse(item.getCategory()));
     }
 
     /** One grouped query for all the given lists. Lists with no lines are not in the map. */

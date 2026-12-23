@@ -5,7 +5,6 @@ import jakarta.validation.constraints.Min;
 import lombok.RequiredArgsConstructor;
 import org.sandbox.modules.shoppinglistsandbox.model.AddItemRequest;
 import org.sandbox.modules.shoppinglistsandbox.model.CreateShoppingListRequest;
-import org.sandbox.modules.shoppinglistsandbox.model.ItemResponse;
 import org.sandbox.modules.shoppinglistsandbox.model.ShoppingListDetailResponse;
 import org.sandbox.modules.shoppinglistsandbox.model.ShoppingListItemResponse;
 import org.sandbox.modules.shoppinglistsandbox.model.ShoppingListResponse;
@@ -21,7 +20,6 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.net.URI;
-import java.util.List;
 
 @RestController
 @RequiredArgsConstructor
@@ -56,11 +54,6 @@ public class ShoppingListController {
     @GetMapping("/shopping-list/{listId}")
     public ShoppingListDetailResponse get(@PathVariable Long listId) {
         return service.get(listId);
-    }
-
-    @GetMapping("/items")
-    public List<ItemResponse> getItems() {
-        return service.getItems();
     }
 
     @GetMapping("/shopping-list-all")

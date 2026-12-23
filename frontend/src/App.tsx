@@ -1,7 +1,9 @@
 import { useState } from 'react'
-import { Box, Container, CssBaseline, Stack, ThemeProvider, Typography, createTheme } from '@mui/material'
-import { BrowserRouter, Route, Routes, useParams, useSearchParams } from 'react-router'
+import { AppBar, Box, Button, Container, CssBaseline, Stack, ThemeProvider, Toolbar, Typography, createTheme } from '@mui/material'
+import SettingsIcon from '@mui/icons-material/Settings'
+import { BrowserRouter, Link as RouterLink, Route, Routes, useParams, useSearchParams } from 'react-router'
 import AddShoppingListForm from './AddShoppingListForm'
+import CatalogScreen from './CatalogScreen'
 import ShoppingListDetail from './ShoppingListDetail'
 import ShoppingListsScreen from './ShoppingListsScreen'
 import { markFavorite } from './api/client'
@@ -42,9 +44,6 @@ function ListsPage() {
       }}
     >
       <Stack spacing={2}>
-        <Typography variant="h3" component="h1" sx={{ fontWeight: 700 }}>
-          Shopping lists
-        </Typography>
         <AddShoppingListForm
           onCreated={() => {
             // Page back to 1; the path (and so the chosen list) stays.
@@ -75,16 +74,37 @@ export default function App() {
   return (
     <ThemeProvider theme={theme}>
       <CssBaseline />
-      <Container maxWidth="lg" component="main" sx={{ py: 4 }}>
-        <BrowserRouter>
+      <BrowserRouter>
+        {/* color="inherit" keeps the white of the cards. */}
+        <AppBar position="static" color="inherit" sx={{ boxShadow: 1 }}>
+          <Container maxWidth="lg">
+            <Toolbar disableGutters sx={{ py: 1, gap: 2, flexWrap: 'wrap', justifyContent: 'space-between' }}>
+              <Typography variant="h4" component="h1" sx={{ fontWeight: 700 }}>
+                Shopping lists
+              </Typography>
+              <Button
+                component={RouterLink}
+                to="/catalog"
+                variant="outlined"
+                size="large"
+                startIcon={<SettingsIcon />}
+                sx={{ fontSize: '1.125rem' }}
+              >
+                Manage catalog
+              </Button>
+            </Toolbar>
+          </Container>
+        </AppBar>
+        <Container maxWidth="lg" component="main" sx={{ py: 4 }}>
           <Routes>
             <Route element={<ListsPage />}>
               <Route path="/" element={null} />
               <Route path="/lists/:listId" element={null} />
             </Route>
+            <Route path="/catalog" element={<CatalogScreen />} />
           </Routes>
-        </BrowserRouter>
-      </Container>
+        </Container>
+      </BrowserRouter>
     </ThemeProvider>
   )
 }

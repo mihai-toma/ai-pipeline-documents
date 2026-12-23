@@ -10,6 +10,28 @@ export interface AddItemRequest {
   quantity?: number | null
 }
 
+export interface CategoryRequest {
+  name: string
+}
+
+export interface CategoryResponse {
+  id: number
+  name: string
+  userCreated: boolean
+}
+
+export interface ItemRequest {
+  name: string
+  price: number
+  description?: string | null
+  categoryId: number
+}
+
+export interface ShoppingListNameResponse {
+  id: number
+  name: string
+}
+
 export interface ShoppingListResponse {
   id: number
   name: string
@@ -34,6 +56,7 @@ export interface ShoppingListItemResponse {
   price: number
   quantity: number
   checked: boolean
+  category: CategoryResponse
 }
 
 export interface ShoppingListDetailResponse {
@@ -52,4 +75,6 @@ export interface ItemResponse {
   name: string
   price: number
   description: string | null
+  category: CategoryResponse
+  userCreated: boolean
 }

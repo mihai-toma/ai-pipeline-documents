@@ -2,9 +2,11 @@ package org.sandbox.modules.shoppinglistsandbox.controller;
 
 import com.jayway.jsonpath.JsonPath;
 import jakarta.persistence.EntityManager;
+import org.sandbox.modules.shoppinglistsandbox.entity.Category;
 import org.sandbox.modules.shoppinglistsandbox.entity.Item;
 import org.sandbox.modules.shoppinglistsandbox.entity.ShoppingList;
 import org.sandbox.modules.shoppinglistsandbox.entity.ShoppingListItem;
+import org.sandbox.modules.shoppinglistsandbox.repository.CategoryRepository;
 import org.sandbox.modules.shoppinglistsandbox.repository.ItemRepository;
 import org.sandbox.modules.shoppinglistsandbox.repository.ShoppingListItemRepository;
 import org.sandbox.modules.shoppinglistsandbox.repository.ShoppingListRepository;
@@ -39,6 +41,8 @@ abstract class ControllerIntegrationTestBase {
     @Autowired
     ItemRepository items;
     @Autowired
+    CategoryRepository categories;
+    @Autowired
     ShoppingListItemRepository lines;
     @Autowired
     EntityManager em;
@@ -49,7 +53,8 @@ abstract class ControllerIntegrationTestBase {
 
     /** Give the price with 2 decimals: the entity keeps the value as it is until it is reloaded. */
     Item newItem(String name, String price) {
-        return items.save(new Item(null, name, new BigDecimal(price), null));
+        Category other = categories.findByNameAndUserCreatedFalse("Other").orElseThrow();
+        return items.save(new Item(null, name, new BigDecimal(price), null, other, false));
     }
 
     ShoppingListItem newLine(ShoppingList list, Item item, int quantity, boolean checked) {

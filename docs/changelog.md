@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-23: 03-FS-custom-items-and-categories (tasks 01-02)
+What changed: Users can add, edit and delete their own items and categories on a new "Manage catalog" page, filter the item chooser by category and see a list grouped by category. Default items allow only a price change, default categories are fixed, and deleting an item warns which lists it is on and removes it from them.
+Docs updated: docs/frontend.md, docs/shopping-list-model.md
+Task: development/stories/03-FS-custom-items-and-categories
+
 ## 2026-12-17: 02-FS-list-layout (tasks 01-03)
 What changed: The seed is now 5 lists with items (Grandma's list, Mother, Lidl, Kaufland, Aldi), and every list response carries a server-computed `totalPrice`, so the UI no longer sums the items. The frontend shows the lists on the left and the chosen list in the middle, with the total next to each list name.
 Docs updated: docs/frontend.md, docs/shopping-list-model.md

@@ -22,6 +22,11 @@ public interface ShoppingListItemRepository extends JpaRepository<ShoppingListIt
             + "where l.shoppingList.id in :listIds group by l.shoppingList.id")
     List<Object[]> sumTotalPriceByShoppingListIdIn(Collection<Long> listIds);
 
-    @EntityGraph(attributePaths = "item")
+    @EntityGraph(attributePaths = {"item", "item.category"})
     List<ShoppingListItem> findByShoppingListId(Long shoppingListId, Sort sort);
+
+    @EntityGraph(attributePaths = "shoppingList")
+    List<ShoppingListItem> findByItemId(Long itemId, Sort sort);
+
+    void deleteByItemId(Long itemId);
 }

@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react'
 import { Box, Card, CardContent, CircularProgress, Divider, Stack, Typography } from '@mui/material'
+import ListAltIcon from '@mui/icons-material/ListAlt'
 import AddItemForm from './AddItemForm'
 import FavoriteStar from './FavoriteStar'
-import { getItems, getShoppingList } from './api/client'
-import type { ItemResponse, ShoppingListDetailResponse } from './api/types'
+import { byName, getShoppingList } from './api/client'
+import type { ShoppingListDetailResponse } from './api/types'
 import { formatCents, toCents } from './money'
 import type { Sync } from './sync'
+import useCatalog, { type Catalog } from './useCatalog'
 
 interface Props {
   sync: Sync
@@ -19,26 +21,18 @@ export default function ShoppingListDetail({
   onItemAdded,
   ...rest
 }: Props & { listId?: string; onItemAdded: () => void }) {
-  const [catalog, setCatalog] = useState<ItemResponse[]>()
-  const [catalogError, setCatalogError] = useState<Error>()
-
-  useEffect(() => {
-    let stale = false
-    getItems().then(
-      (response) => {
-        if (!stale) setCatalog(response)
-      },
-      (e: Error) => {
-        if (!stale) setCatalogError(e)
-      },
-    )
-    return () => {
-      stale = true
-    }
-  }, [])
+  const catalog = useCatalog()
 
   if (listId === undefined) {
-    return <Typography color="text.secondary">Select a list</Typography>
+    return (
+      // 128px: the top bar plus the page's vertical padding, so the centre is the middle of the free screen area.
+      <Stack spacing={1} sx={{ alignItems: 'center', justifyContent: 'center', py: 4, minHeight: { md: 'calc(100vh - 128px)' } }}>
+        <ListAltIcon sx={{ fontSize: 96, color: 'text.disabled' }} />
+        <Typography variant="h6" component="h2" sx={{ color: 'text.secondary' }}>
+          Select a list
+        </Typography>
+      </Stack>
+    )
   }
   // key: choosing another list remounts the content (loading state, empty add-item form).
   return (
@@ -46,7 +40,6 @@ export default function ShoppingListDetail({
       key={listId}
       listId={Number(listId)}
       catalog={catalog}
-      catalogError={catalogError}
       onItemAdded={onItemAdded}
       {...rest}
     />
@@ -56,15 +49,13 @@ export default function ShoppingListDetail({
 function ListContent({
   listId,
   catalog,
-  catalogError,
   onItemAdded,
   sync,
   marking,
   mark,
 }: Props & {
   listId: number
-  catalog?: ItemResponse[]
-  catalogError?: Error
+  catalog: Catalog
   onItemAdded: () => void
 }) {
   const [data, setData] = useState<ShoppingListDetailResponse>()
@@ -110,6 +101,10 @@ function ListContent({
   }, [listId, reloadKey])
 
   const items = data?.items ?? []
+  // Groups are alphabetical with "Other" last; items keep the name order they arrive in.
+  const categories = [...new Map(items.map((i) => [i.category.id, i.category])).values()].sort(
+    (a, b) => Number(a.name === 'Other') - Number(b.name === 'Other') || byName(a, b),
+  )
 
   return (
     <Stack spacing={2}>
@@ -142,28 +137,39 @@ function ListContent({
                   No items yet
                 </Typography>
               ) : (
-                <Stack spacing={1.5} divider={<Divider />}>
-                  {items.map((item) => (
-                    <Stack
-                      key={item.itemId}
-                      direction="row"
-                      spacing={2}
-                      sx={{ justifyContent: 'space-between', alignItems: 'baseline' }}
-                    >
-                      <Box>
-                        <Typography>{item.name}</Typography>
-                        <Typography variant="body2" color="text.secondary">
-                          {item.quantity} x {formatCents(toCents(item.price))}
-                        </Typography>
-                      </Box>
-                      <Typography>{formatCents(toCents(item.price) * item.quantity)}</Typography>
-                    </Stack>
+                <Stack spacing={3}>
+                  {categories.map((category) => (
+                    <Box key={category.id} component="section">
+                      <Typography variant="subtitle2" component="h3" color="primary" sx={{ fontWeight: 700, mb: 1 }}>
+                        {category.name}
+                      </Typography>
+                      <Stack spacing={1.5} divider={<Divider />}>
+                        {items
+                          .filter((item) => item.category.id === category.id)
+                          .map((item) => (
+                            <Stack
+                              key={item.itemId}
+                              direction="row"
+                              spacing={2}
+                              sx={{ justifyContent: 'space-between', alignItems: 'baseline' }}
+                            >
+                              <Box>
+                                <Typography>{item.name}</Typography>
+                                <Typography variant="body2" color="text.secondary">
+                                  {item.quantity} x {formatCents(toCents(item.price))}
+                                </Typography>
+                              </Box>
+                              <Typography>{formatCents(toCents(item.price) * item.quantity)}</Typography>
+                            </Stack>
+                          ))}
+                      </Stack>
+                    </Box>
                   ))}
                 </Stack>
               )}
             </CardContent>
           </Card>
-          <AddItemForm listId={listId} catalog={catalog} catalogError={catalogError} onAdded={onItemAdded} />
+          <AddItemForm listId={listId} catalog={catalog} onAdded={onItemAdded} />
         </>
       )}
     </Stack>
